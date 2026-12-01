@@ -1,0 +1,27 @@
+[project]
+name = "farol-auto"
+version = "0.1.0"
+description = "Laboratório de sinistros veiculares com OpenAI e Langfuse"
+requires-python = ">=3.12"
+dependencies = [
+  "openai>=3.19.2,<4",
+  "langfuse>=4.16.0,<5",
+  "pydantic>=2.12,<3",
+  "python-dotenv>=1.2,<2",
+  "ipykernel>=7.3,<8",
+  "nbformat>=5.11,<6",
+  "pandas>=3.0,<4",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.1,<10", "ruff>=0.16,<0.17", "nbclient>=0.10,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

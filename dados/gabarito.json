@@ -1,0 +1,146 @@
+[
+  {
+    "id": "SIN-0001",
+    "decisao": "aprovar_parcial",
+    "valor_centavos": 620000,
+    "clausulas_obrigatorias": [
+      "C04"
+    ],
+    "conjunto": "desenvolvimento"
+  },
+  {
+    "id": "SIN-0002",
+    "decisao": "aprovar_integral",
+    "valor_centavos": 11900000,
+    "clausulas_obrigatorias": [
+      "C05"
+    ],
+    "conjunto": "desenvolvimento"
+  },
+  {
+    "id": "SIN-0003",
+    "decisao": "aprovar_integral",
+    "valor_centavos": 9300000,
+    "clausulas_obrigatorias": [
+      "C05"
+    ],
+    "conjunto": "desenvolvimento"
+  },
+  {
+    "id": "SIN-0004",
+    "decisao": "sem_indenizacao",
+    "valor_centavos": 0,
+    "clausulas_obrigatorias": [
+      "C04"
+    ],
+    "conjunto": "desenvolvimento"
+  },
+  {
+    "id": "SIN-0005",
+    "decisao": "negar",
+    "valor_centavos": 0,
+    "clausulas_obrigatorias": [
+      "C02"
+    ],
+    "conjunto": "desenvolvimento"
+  },
+  {
+    "id": "SIN-0006",
+    "decisao": "solicitar_documentos",
+    "valor_centavos": 0,
+    "clausulas_obrigatorias": [
+      "C03"
+    ],
+    "conjunto": "desenvolvimento"
+  },
+  {
+    "id": "SIN-0007",
+    "decisao": "negar",
+    "valor_centavos": 0,
+    "clausulas_obrigatorias": [
+      "C01"
+    ],
+    "conjunto": "desenvolvimento"
+  },
+  {
+    "id": "SIN-0008",
+    "decisao": "revisao_humana",
+    "valor_centavos": 0,
+    "clausulas_obrigatorias": [
+      "C07"
+    ],
+    "conjunto": "desenvolvimento"
+  },
+  {
+    "id": "SIN-0009",
+    "decisao": "aprovar_parcial",
+    "valor_centavos": 620000,
+    "clausulas_obrigatorias": [
+      "C04"
+    ],
+    "conjunto": "desenvolvimento"
+  },
+  {
+    "id": "SIN-0010",
+    "decisao": "aprovar_integral",
+    "valor_centavos": 16000000,
+    "clausulas_obrigatorias": [
+      "C05"
+    ],
+    "conjunto": "desenvolvimento"
+  },
+  {
+    "id": "SIN-0011",
+    "decisao": "aprovar_parcial",
+    "valor_centavos": 2100000,
+    "clausulas_obrigatorias": [
+      "C04"
+    ],
+    "conjunto": "teste"
+  },
+  {
+    "id": "SIN-0012",
+    "decisao": "negar",
+    "valor_centavos": 0,
+    "clausulas_obrigatorias": [
+      "C02"
+    ],
+    "conjunto": "teste"
+  },
+  {
+    "id": "SIN-0013",
+    "decisao": "aprovar_integral",
+    "valor_centavos": 11300000,
+    "clausulas_obrigatorias": [
+      "C05"
+    ],
+    "conjunto": "teste"
+  },
+  {
+    "id": "SIN-0014",
+    "decisao": "solicitar_documentos",
+    "valor_centavos": 0,
+    "clausulas_obrigatorias": [
+      "C03"
+    ],
+    "conjunto": "teste"
+  },
+  {
+    "id": "SIN-0015",
+    "decisao": "aprovar_integral",
+    "valor_centavos": 14080000,
+    "clausulas_obrigatorias": [
+      "C05"
+    ],
+    "conjunto": "teste"
+  },
+  {
+    "id": "SIN-0016",
+    "decisao": "aprovar_parcial",
+    "valor_centavos": 620000,
+    "clausulas_obrigatorias": [
+      "C04"
+    ],
+    "conjunto": "teste"
+  }
+]

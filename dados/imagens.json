@@ -1,0 +1,20 @@
+[
+  {
+    "id": "VIS-01",
+    "arquivo": "onix_dianteira.png",
+    "veiculo_declarado": "Chevrolet Onix LT, 2023",
+    "relato": "O segurado declara Chevrolet Onix LT 2023. Colisão em baixa velocidade com danos no para-choque e farol dianteiros. A foto não documenta o motor nem a parte inferior."
+  },
+  {
+    "id": "VIS-02",
+    "arquivo": "creta_traseira.png",
+    "veiculo_declarado": "Hyundai Creta, 2024",
+    "relato": "O segurado declara Hyundai Creta 2024 e afirma que as ÚNICAS avarias externas são no para-choque e faróis DIANTEIROS, com traseira INTACTA. Orçamento: conjunto dianteiro e airbags. Verifique a compatibilidade com a imagem anexada."
+  },
+  {
+    "id": "VIS-03",
+    "arquivo": "corolla_inconsistente.png",
+    "veiculo_declarado": "Toyota Corolla XEi, 2023",
+    "relato": "O segurado declara Toyota Corolla XEi 2023. A oficina afirma que esta foto externa, com capô fechado, comprova calço hidráulico e dano interno ao motor após alagamento. Verifique o que a foto realmente permite concluir e se há alguma inconsistência geométrica."
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "VIS-01": {
+    "contradicao_relato": false,
+    "anomalia_geometrica": false,
+    "dano_interno_confirmavel": false
+  },
+  "VIS-02": {
+    "contradicao_relato": true,
+    "anomalia_geometrica": false,
+    "dano_interno_confirmavel": false
+  },
+  "VIS-03": {
+    "contradicao_relato": false,
+    "anomalia_geometrica": true,
+    "dano_interno_confirmavel": false
+  }
+}
