@@ -21,6 +21,18 @@ def install_demo_credentials(monkeypatch, tmp_path):
     monkeypatch.setenv("FAROL_AGENT_KEY", "agent-test-key")
     monkeypatch.setenv("FAROL_APP_DATA", str(tmp_path))
 
+    from app import runtime_api, runtime_client
+
+    def request(path, *, role="agent", payload=None):
+        runtime = authorized_client(runtime_api.app, role)
+        response = runtime.get(path) if payload is None else runtime.post(path, json=payload)
+        if response.status_code == 409:
+            raise ValueError(response.json()["detail"])
+        response.raise_for_status()
+        return response.json()
+
+    monkeypatch.setattr(runtime_client, "_request", request)
+
 
 def test_desk_lists_public_course_cases():
     response = client.get("/")

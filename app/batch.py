@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 
-from app import workflow
+from app import runtime_client as workflow
 from farol.lab import load_claims
 
 _executor = ThreadPoolExecutor(max_workers=3, thread_name_prefix="farol-claims")

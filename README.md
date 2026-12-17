@@ -89,7 +89,12 @@ execução e bancos locais ficam fora do Git. Consulte o
 
 ## Mesa de Sinistros
 
-Na raiz do projeto, com as credenciais configuradas no `.env`:
+Na raiz do projeto, com as credenciais configuradas no `.env`, execute cada
+comando em um terminal:
+
+```sh
+uv run uvicorn app.runtime_api:app --port 8765
+```
 
 ```sh
 uv run uvicorn app.main:app

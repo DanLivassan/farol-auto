@@ -9,7 +9,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app import batch, services, versions, workflow
+from app import batch, services, versions
+from app import runtime_client as workflow
 from app.auth import identify, operator
 from farol.context import HandlerMemory, dispatch_tool, search_manual
 from farol.lab import calculate_indemnity, load_claims
@@ -92,13 +93,18 @@ def get_course_claim(claim_id):
 @app.get("/claims/{claim_id}", response_class=HTMLResponse, dependencies=[Depends(operator)])
 def claim_detail(request: Request, claim_id: str, error: str | None = None):
     claim = get_course_claim(claim_id)
+    try:
+        state = workflow.get_workflow(claim)
+    except workflow.RuntimeUnavailable as exc:
+        state = {}
+        error = error or str(exc)
     return templates.TemplateResponse(
         request,
         "claim.html",
         {
             "claim": claim,
             "calculation": calculate_indemnity(claim),
-            "workflow": workflow.get_workflow(claim),
+            "workflow": state,
             "workflow_error": error,
             "operator_note": HandlerMemory(
                 workflow.state_directory() / "operator_notes.sqlite3"
@@ -129,7 +135,7 @@ def claim_review(
     claim = get_course_claim(claim_id)
     try:
         workflow.review_workflow(claim, approved, reviewer)
-    except ValueError as exc:
+    except (ValueError, workflow.RuntimeUnavailable) as exc:
         return claim_detail(request, claim_id, str(exc))
     return RedirectResponse(f"/claims/{claim_id}", status_code=303)
 

@@ -28,3 +28,9 @@ uv run uvicorn app.runtime_api:app --host 127.0.0.1 --port 8765
 ```
 
 As traces geradas pelo runtime podem ser filtradas pela sessão `desk-SIN-0002`.
+
+
+Nas versões a partir da integração com o runtime, deixe **os dois processos**
+ativos. Use o mesmo diretório `FAROL_APP_DATA` em ambos. A mesa usa
+`http://127.0.0.1:8765` por padrão. Se trocar a porta do runtime, configure
+`FAROL_RUNTIME_URL` no `.env` com o endereço local correspondente.
