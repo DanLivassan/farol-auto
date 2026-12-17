@@ -5,11 +5,11 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app import services
+from app import services, workflow
 from farol.lab import calculate_indemnity, load_claims
 
 ROOT = Path(__file__).resolve().parent
@@ -87,8 +87,41 @@ def get_course_claim(claim_id):
 
 
 @app.get("/claims/{claim_id}", response_class=HTMLResponse)
-def claim_detail(request: Request, claim_id: str):
+def claim_detail(request: Request, claim_id: str, error: str | None = None):
     claim = get_course_claim(claim_id)
     return templates.TemplateResponse(
-        request, "claim.html", {"claim": claim, "calculation": calculate_indemnity(claim)}
+        request,
+        "claim.html",
+        {
+            "claim": claim,
+            "calculation": calculate_indemnity(claim),
+            "workflow": workflow.get_workflow(claim),
+            "workflow_error": error,
+        },
     )
+
+
+@app.post("/claims/{claim_id}/workflow")
+def claim_workflow(request: Request, claim_id: str):
+    claim = get_course_claim(claim_id)
+    try:
+        workflow.start_workflow(claim)
+    except Exception as exc:
+        logger.warning("Falha no fluxo de %s: %s", claim_id, type(exc).__name__)
+        return claim_detail(request, claim_id, "Falha na análise. É possível tentar novamente.")
+    return RedirectResponse(f"/claims/{claim_id}", status_code=303)
+
+
+@app.post("/claims/{claim_id}/review")
+def claim_review(
+    request: Request,
+    claim_id: str,
+    approved: Annotated[bool, Form()],
+    reviewer: Annotated[str, Form()],
+):
+    claim = get_course_claim(claim_id)
+    try:
+        workflow.review_workflow(claim, approved, reviewer)
+    except ValueError as exc:
+        return claim_detail(request, claim_id, str(exc))
+    return RedirectResponse(f"/claims/{claim_id}", status_code=303)

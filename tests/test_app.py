@@ -76,3 +76,19 @@ def test_compare_keeps_claim_and_model_constant(monkeypatch):
     )
     assert response.status_code == 200
     assert calls == [("SIN-0001", "allowed", "full"), ("SIN-0001", "allowed", "reduced")]
+
+
+def test_workflow_waits_for_review_and_survives_repeated_request(monkeypatch, tmp_path):
+    from app import workflow
+    from tests.test_lab import assessment_for
+
+    monkeypatch.setenv("FAROL_APP_DATA", str(tmp_path))
+    monkeypatch.setattr(workflow, "_assess", assessment_for)
+    assert client.post("/claims/SIN-0002/workflow").status_code == 200
+    assert "Aguardando revisao" in client.get("/claims/SIN-0002").text
+    for _ in range(2):
+        response = client.post(
+            "/claims/SIN-0002/review", data={"approved": "true", "reviewer": "Teste"}
+        )
+        assert "Liberação simulada" in response.text
+    assert "Teste" in client.get("/claims/SIN-0002").text

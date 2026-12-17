@@ -34,5 +34,29 @@
     <p>{{ calculation.observacao }}</p>
   </section>
 </div>
+
+<section class="panel operations">
+  <h2>Fluxo operacional</h2>
+  {% if workflow_error %}<p class="error" role="alert">{{ workflow_error }}</p>{% endif %}
+  {% if workflow.status %}
+    <p>{{ workflow.status | replace('_', ' ') | capitalize }}</p>
+    {% if workflow.assessment %}<p>{{ workflow.assessment.justificativa }}</p>{% endif %}
+    {% if workflow.reviewer %}<p>Atendente: {{ workflow.reviewer }}</p>{% endif %}
+    {% if workflow.release %}<p>Liberação simulada: {{ workflow.release.valor_centavos }} centavos · {{ workflow.release.destinatario }}</p>{% endif %}
+  {% endif %}
+  {% if not workflow.status or workflow_error and not workflow.release %}
+    <form action="/claims/{{ claim.id }}/workflow" method="post" data-loading="Processando…">
+      <button type="submit">Iniciar fluxo</button><span class="loading" aria-live="polite"></span>
+    </form>
+  {% endif %}
+  {% if workflow.status == "aguardando_revisao" %}
+    <form action="/claims/{{ claim.id }}/review" method="post">
+      <label for="reviewer">Atendente</label>
+      <input id="reviewer" name="reviewer" required maxlength="100" autocomplete="name">
+      <button type="submit" name="approved" value="true">Aprovar</button>
+      <button type="submit" name="approved" value="false">Devolver</button>
+    </form>
+  {% endif %}
+</section>
 {% block operations %}{% endblock %}
 {% endblock %}

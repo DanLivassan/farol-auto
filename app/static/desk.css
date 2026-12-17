@@ -38,3 +38,5 @@ dd { margin: 0 0 .85rem; overflow-wrap: anywhere; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
 th, td { border-bottom: 1px solid var(--line); text-align: left; padding: .4rem; }
 @media (max-width: 740px) { .queue ul { columns: 1; } }
+
+.operations { margin-top: 1.25rem; }
