@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app import batch, services, workflow
+from app import batch, services, versions, workflow
 from farol.lab import calculate_indemnity, load_claims
 
 ROOT = Path(__file__).resolve().parent
@@ -133,3 +133,30 @@ def submit_batch(claim_ids: Annotated[list[str] | None, Form()] = None):
     if claim_ids:
         batch.dispatch(claim_ids)
     return RedirectResponse("/#queue", status_code=303)
+
+
+@app.get("/versions", response_class=HTMLResponse)
+def version_list(request: Request, error: str | None = None):
+    active, candidates = versions.versions()
+    return templates.TemplateResponse(
+        request, "versions.html", {"active": active, "candidates": candidates, "error": error}
+    )
+
+
+@app.post("/versions/proposals")
+def propose_version(request: Request):
+    try:
+        versions.propose()
+    except Exception as exc:
+        logger.warning("Falha na proposta de prompt: %s", type(exc).__name__)
+        return version_list(request, "Não foi possível gerar a proposta.")
+    return RedirectResponse("/versions", status_code=303)
+
+
+@app.post("/versions/{version_id}/activate")
+def activate_version(version_id: int):
+    try:
+        versions.activate(version_id)
+    except KeyError as exc:
+        raise HTTPException(404, detail="Versão indisponível") from exc
+    return RedirectResponse("/versions", status_code=303)

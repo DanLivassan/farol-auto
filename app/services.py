@@ -23,7 +23,7 @@ def models_available():
     )
 
 
-def assess_claim(claim, model, *, profile="full"):
+def assess_claim(claim, model, *, profile="full", instruction=""):
     langfuse = get_client()
     try:
         with langfuse.start_as_current_observation(
@@ -43,7 +43,7 @@ def assess_claim(claim, model, *, profile="full"):
                     model=model,
                     use_tools=True,
                     retrieve=retrieve,
-                    instruction="Consulte o manual e indique as fontes relevantes.",
+                    instruction="Consulte o manual e indique as fontes relevantes. " + instruction,
                 )
             elif profile == "delegated":
                 assessment = delegate_evidence_review(claim, model=model)

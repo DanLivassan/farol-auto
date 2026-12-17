@@ -92,3 +92,16 @@ def test_workflow_waits_for_review_and_survives_repeated_request(monkeypatch, tm
         )
         assert "Liberação simulada" in response.text
     assert "Teste" in client.get("/claims/SIN-0002").text
+
+
+def test_prompt_activation_and_rollback(monkeypatch, tmp_path):
+    from app import versions
+
+    monkeypatch.setenv("FAROL_APP_DATA", str(tmp_path))
+    with versions._open() as db:
+        db.execute("INSERT INTO versions (prompt, reason) VALUES ('Confira documentos', 'Teste')")
+    assert versions.active_prompt() == (1, "")
+    assert client.post("/versions/2/activate").status_code == 200
+    assert versions.active_prompt() == (2, "Confira documentos")
+    assert client.post("/versions/1/activate").status_code == 200
+    assert versions.active_prompt() == (1, "")

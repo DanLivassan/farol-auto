@@ -43,3 +43,5 @@ th, td { border-bottom: 1px solid var(--line); text-align: left; padding: .4rem;
 
 input[type=checkbox] { width: auto; margin: 0 .5rem 0 0; }
 .queue button { margin-top: .8rem; }
+
+.toplink { color: white; }

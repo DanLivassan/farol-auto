@@ -40,7 +40,7 @@
   {% if workflow_error %}<p class="error" role="alert">{{ workflow_error }}</p>{% endif %}
   {% if workflow.status %}
     <p>{{ workflow.status | replace('_', ' ') | capitalize }}</p>
-    {% if workflow.assessment %}<p>{{ workflow.assessment.justificativa }}</p>{% endif %}
+    {% if workflow.assessment %}<p>{{ workflow.assessment.justificativa }}</p>{% if workflow.assessment.prompt_version %}<p>Prompt v{{ workflow.assessment.prompt_version }}</p>{% endif %}{% endif %}
     {% if workflow.reviewer %}<p>Atendente: {{ workflow.reviewer }}</p>{% endif %}
     {% if workflow.release %}<p>Liberação simulada: {{ workflow.release.valor_centavos }} centavos · {{ workflow.release.destinatario }}</p>{% endif %}
   {% endif %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Versões do agente</h1>
+<div class="panel operations">
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <p>Versão ativa: v{{ active }}</p>
+  <form action="/versions/proposals" method="post" data-loading="Avaliando…">
+    <button type="submit">Avaliar e propor instrução</button><span class="loading" aria-live="polite"></span>
+  </form>
+</div>
+{% for version in candidates %}
+<section class="panel operations">
+  <h2>v{{ version.id }}{% if version.id == active %} · ativa{% endif %}</h2>
+  <p>{{ version.reason }}</p>
+  {% if version.prompt %}<blockquote>{{ version.prompt }}</blockquote>{% endif %}
+  {% if version.id != active %}
+    <form action="/versions/{{ version.id }}/activate" method="post"><button type="submit">Ativar versão</button></form>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

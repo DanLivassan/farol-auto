@@ -29,8 +29,11 @@ def _case_lock(claim_id):
 
 def _assess(claim):
     from app.services import models_available
+    from app.versions import active_prompt
 
-    return assess_claim(claim, models_available()[0], profile="memory")["assessment"]
+    version, instruction = active_prompt()
+    result = assess_claim(claim, models_available()[0], profile="memory", instruction=instruction)
+    return {**result["assessment"], "prompt_version": version}
 
 
 def _snapshot(graph, config):
