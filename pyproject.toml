@@ -1,7 +1,7 @@
 [project]
 name = "farol-auto"
 version = "0.1.0"
-description = "Laboratório de sinistros veiculares com OpenAI e Langfuse"
+description = "Farol Auto — laboratório de sinistros veiculares com OpenAI e Langfuse"
 requires-python = ">=3.12"
 dependencies = [
   "openai>=3.19.2,<4",
@@ -11,6 +11,9 @@ dependencies = [
   "ipykernel>=7.3,<8",
   "nbformat>=5.11,<6",
   "pandas>=3.0,<4",
+  "mcp>=1.28,<2",
+  "langgraph>=1,<2",
+  "langgraph-checkpoint-sqlite>=3,<4",
 ]
 
 [dependency-groups]

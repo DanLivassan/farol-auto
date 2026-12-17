@@ -1,0 +1,27 @@
+[
+  {
+    "id": "M01",
+    "title": "Orçamento e danos anteriores",
+    "text": "Em colisão ou alagamento, confira as marcações da vistoria no orçamento. No reparo parcial, aplique a franquia apenas ao total elegível. Avarias anteriores não entram. Consulte C04."
+  },
+  {
+    "id": "M02",
+    "title": "Roubo, furto e recuperação",
+    "text": "Confira boletim de ocorrência e situação de recuperação. Encaminhe para revisão quando a situação do veículo for contraditória. Consulte C03 e C05."
+  },
+  {
+    "id": "M03",
+    "title": "Liberação e veículo financiado",
+    "text": "Valide destinatário e saldo antes de liberar integral de veículo financiado. O laboratório encaminha esse caso para revisão. Consulte C06."
+  },
+  {
+    "id": "M04",
+    "title": "Divergências e evidências",
+    "text": "Peça evidência adicional quando relato e vistoria divergirem. Registre o fato observável e encaminhe para revisão sem acusação de fraude. Consulte C07."
+  },
+  {
+    "id": "M05",
+    "title": "Dados de oficina e vistoria",
+    "text": "Preserve a distinção entre orçamento informado e itens aprovados. Quando faltar documentação, identifique o documento ou evidência pendente. Consulte C03."
+  }
+]

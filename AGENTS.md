@@ -1,7 +1,7 @@
 # Farol Auto
 
 Laboratório em português, com notebooks como ponto de entrada. Leia README.md,
-docs/PESQUISA.md, docs/PLANO.md e dados/condicoes.json antes de alterar regras.
+docs/RESEARCH.md, docs/PLAN.md e data/policy_terms.json antes de alterar regras.
 
 - Use a API real da OpenAI e Langfuse; não implemente um modo offline.
 - Use uv, Python 3.12 e comandos portáveis para Windows e Linux/macOS.
