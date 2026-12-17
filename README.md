@@ -86,3 +86,14 @@ Para limpar as saídas dos notebooks do repositório, use
 `uv run python scripts/clear_notebook_outputs.py`. Credenciais, saídas de
 execução e bancos locais ficam fora do Git. Consulte o
 [estado da validação](docs/STATUS.md).
+
+## Mesa de Sinistros
+
+Na raiz do projeto, com as credenciais configuradas no `.env`:
+
+```sh
+uv run uvicorn app.main:app
+```
+
+Abra [a mesa local](http://127.0.0.1:8000). Na primeira etapa, use o mesmo
+sinistro em duas chamadas, uma por modelo, e compare as traces do Langfuse.

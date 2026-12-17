@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Mesa de Sinistros · Farol Auto{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/desk.css') }}">
+  <script src="{{ url_for('static', path='/desk.js') }}" defer></script>
+</head>
+<body>
+  <header class="topbar"><a href="/" class="brand">Farol Auto</a><span>Operações de sinistros</span></header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

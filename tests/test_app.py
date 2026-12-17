@@ -1,0 +1,53 @@
+from fastapi.testclient import TestClient
+
+from app import services
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_desk_lists_public_course_cases():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Mesa de Sinistros" in response.text
+    assert "SIN-0001" in response.text
+    assert "SIN-0011" not in response.text
+
+
+def test_models_can_analyze_same_claim_and_return_trace(monkeypatch):
+    monkeypatch.setenv("FAROL_COMPARISON_MODELS", "first-model,second-model")
+    calls = []
+
+    def assess(claim, model):
+        calls.append((claim["id"], model))
+        return {
+            "assessment": {
+                "decisao": "negar",
+                "valor_centavos": 0,
+                "justificativa": "Cobertura ausente.",
+                "clausulas": ["C02"],
+                "pendencias_documentais": [],
+            },
+            "trace_url": "https://cloud.langfuse.com/project/demo/traces/example",
+        }
+
+    monkeypatch.setattr(services, "assess_claim", assess)
+    for model in ("first-model", "second-model"):
+        response = client.post("/assessments", data={"claim_id": "SIN-0001", "model": model})
+        assert response.status_code == 200
+        assert "Cobertura ausente" in response.text and "Abrir trace no Langfuse" in response.text
+    assert calls == [("SIN-0001", "first-model"), ("SIN-0001", "second-model")]
+
+
+def test_assessment_rejects_unknown_model_and_renders_provider_error(monkeypatch):
+    monkeypatch.setenv("FAROL_COMPARISON_MODELS", "allowed")
+    rejected = client.post("/assessments", data={"claim_id": "SIN-0001", "model": "unknown"})
+    assert rejected.status_code == 400
+
+    def fail(*args):
+        raise RuntimeError("Detalhes privados")
+
+    monkeypatch.setattr(services, "assess_claim", fail)
+    failed = client.post("/assessments", data={"claim_id": "SIN-0001", "model": "allowed"})
+    assert failed.status_code == 502
+    assert "A análise falhou" in failed.text and "Detalhes privados" not in failed.text

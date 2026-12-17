@@ -1,0 +1,70 @@
+"""Entradas HTTP da mesa de sinistros."""
+
+import logging
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import FastAPI, Form, Request
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+from app import services
+from farol.lab import load_claims
+
+ROOT = Path(__file__).resolve().parent
+logger = logging.getLogger(__name__)
+app = FastAPI(title="Farol Auto")
+app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+templates = Jinja2Templates(directory=ROOT / "templates")
+
+
+def render_desk(request, *, claim_id=None, model=None, result=None, error=None, status_code=200):
+    claims = load_claims()
+    models = services.models_available()
+    return templates.TemplateResponse(
+        request,
+        "desk.html",
+        {
+            "claims": claims,
+            "models": models,
+            "selected_claim": claim_id,
+            "selected_model": model,
+            "result": result,
+            "error": error,
+        },
+        status_code=status_code,
+    )
+
+
+@app.get("/", response_class=HTMLResponse)
+def desk(request: Request):
+    return render_desk(request)
+
+
+@app.post("/assessments", response_class=HTMLResponse)
+def assessment(
+    request: Request,
+    claim_id: Annotated[str, Form()],
+    model: Annotated[str, Form()],
+):
+    claim = next((claim for claim in load_claims() if claim["id"] == claim_id), None)
+    parameters = {"claim_id": claim_id, "model": model}
+    if claim is None or model not in services.models_available():
+        return render_desk(
+            request,
+            **parameters,
+            error="Selecione um caso e um modelo disponíveis.",
+            status_code=400,
+        )
+    try:
+        result = services.assess_claim(claim, model)
+    except Exception as exc:
+        logger.warning("Falha ao analisar %s: %s", claim_id, type(exc).__name__)
+        return render_desk(
+            request,
+            **parameters,
+            error="A análise falhou. Confira a conexão e tente novamente.",
+            status_code=502,
+        )
+    return render_desk(request, **parameters, result=result)
