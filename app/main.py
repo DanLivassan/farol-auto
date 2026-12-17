@@ -1,6 +1,7 @@
 """Entradas HTTP da mesa de sinistros."""
 
 import logging
+import secrets
 from pathlib import Path
 from typing import Annotated
 
@@ -91,7 +92,11 @@ def get_course_claim(claim_id):
 
 
 @app.get("/claims/{claim_id}", response_class=HTMLResponse, dependencies=[Depends(operator)])
-def claim_detail(request: Request, claim_id: str, error: str | None = None):
+def claim_detail(request: Request, claim_id: str):
+    return render_claim(request, claim_id)
+
+
+def render_claim(request, claim_id, error=None, *, chat=None, chat_error=None):
     claim = get_course_claim(claim_id)
     try:
         state = workflow.get_workflow(claim)
@@ -105,6 +110,9 @@ def claim_detail(request: Request, claim_id: str, error: str | None = None):
             "claim": claim,
             "calculation": calculate_indemnity(claim),
             "workflow": state,
+            "chat_session": chat[0] if chat else secrets.token_urlsafe(18),
+            "chat_history": chat[1] if chat else [],
+            "chat_error": chat_error,
             "workflow_error": error,
             "operator_note": HandlerMemory(
                 workflow.state_directory() / "operator_notes.sqlite3"
@@ -121,7 +129,7 @@ def claim_workflow(request: Request, claim_id: str):
         workflow.start_workflow(claim)
     except Exception as exc:
         logger.warning("Falha no fluxo de %s: %s", claim_id, type(exc).__name__)
-        return claim_detail(request, claim_id, "Falha na análise. É possível tentar novamente.")
+        return render_claim(request, claim_id, "Falha na análise. É possível tentar novamente.")
     return RedirectResponse(f"/claims/{claim_id}", status_code=303)
 
 
@@ -136,7 +144,7 @@ def claim_review(
     try:
         workflow.review_workflow(claim, approved, reviewer)
     except (ValueError, workflow.RuntimeUnavailable) as exc:
-        return claim_detail(request, claim_id, str(exc))
+        return render_claim(request, claim_id, str(exc))
     return RedirectResponse(f"/claims/{claim_id}", status_code=303)
 
 
@@ -198,3 +206,18 @@ def save_note(claim_id: str, note: Annotated[str, Form()]):
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     return RedirectResponse(f"/claims/{claim_id}", status_code=303)
+
+
+@app.post("/claims/{claim_id}/copilot", dependencies=[Depends(operator)])
+def ask_copilot(
+    request: Request,
+    claim_id: str,
+    session: Annotated[str, Form()],
+    question: Annotated[str, Form()],
+):
+    get_course_claim(claim_id)
+    try:
+        history = workflow.ask_copilot(claim_id, session, question)
+    except workflow.RuntimeUnavailable as exc:
+        return render_claim(request, claim_id, chat=(session, []), chat_error=str(exc))
+    return render_claim(request, claim_id, chat=(session, history))

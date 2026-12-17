@@ -198,3 +198,32 @@ def test_runtime_preserves_pending_session_and_operator_scope(monkeypatch):
         ]
         == "devolvido"
     )
+
+
+def test_copilot_reuses_history_and_requires_operator(monkeypatch):
+    from app import runtime_api
+
+    contexts = []
+
+    def answer(_, question, history, *, operator_note=None):
+        contexts.append(history)
+        return {"answer": f"Resposta: {question}", "references": ["C03"]}
+
+    monkeypatch.setattr(runtime_api, "answer_question", answer)
+    monkeypatch.setattr(runtime_api, "_chat", {})
+    monkeypatch.setattr(
+        runtime_api, "get_client", lambda: type("Trace", (), {"flush": lambda self: None})()
+    )
+    route = "/claims/SIN-0001/copilot"
+    session = "my-demo-session-id"
+    for question in ("Quais documentos?", "E os próximos passos?"):
+        response = client.post(route, data={"session": session, "question": question})
+        assert response.status_code == 200 and "C03" in response.text
+    assert len(contexts[0]) == 0 and len(contexts[1]) == 1
+    agent = authorized_client(runtime_api.app, "agent")
+    assert (
+        agent.post(
+            "/sessions/SIN-0001/copilot", json={"session": session, "question": "Teste"}
+        ).status_code
+        == 403
+    )

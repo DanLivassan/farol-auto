@@ -60,3 +60,11 @@ def review_workflow(claim, approved, reviewer):
         role="operator",
         payload={"approved": approved, "reviewer": reviewer},
     )
+
+
+def ask_copilot(claim_id, session, question):
+    return _request(
+        f"/sessions/{claim_id}/copilot",
+        role="operator",
+        payload={"session": session, "question": question},
+    )["history"]

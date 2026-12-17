@@ -72,5 +72,21 @@
   <ul>{% for source in manual_sources %}<li>{{ source.id }} · {{ source.title }}<br>{{ source.text }}</li>{% endfor %}</ul>
   {% endif %}
 </section>
+
+<section class="panel operations">
+  <h2>Copiloto</h2>
+  {% if chat_error %}<p class="error" role="alert">{{ chat_error }}</p>{% endif %}
+  {% for turn in chat_history %}
+    <p><strong>Atendente</strong> · {{ turn.pergunta }}</p>
+    <p>{{ turn.resposta.answer }}</p>
+    <p>Fontes citadas: {{ turn.resposta.references | join(', ') or 'Nenhuma' }}</p>
+  {% endfor %}
+  <form action="/claims/{{ claim.id }}/copilot" method="post" data-loading="Consultando…">
+    <input type="hidden" name="session" value="{{ chat_session }}">
+    <label for="question">Pergunta sobre o sinistro</label>
+    <textarea id="question" name="question" required maxlength="1000" rows="3"></textarea>
+    <button type="submit">Consultar copiloto</button><span class="loading" aria-live="polite"></span>
+  </form>
+</section>
 {% block operations %}{% endblock %}
 {% endblock %}
