@@ -164,3 +164,25 @@ def test_desk_notes_stay_with_customer():
     assert client.post("/claims/SIN-0001/notes", data={"note": note}).status_code == 200
     assert note in client.get("/claims/SIN-0001").text
     assert note not in client.get("/claims/SIN-0002").text
+
+
+def test_runtime_preserves_pending_session_and_operator_scope(monkeypatch):
+    from app import runtime_api, workflow
+    from tests.test_lab import assessment_for
+
+    monkeypatch.setattr(workflow, "_assess", assessment_for)
+    runtime = authorized_client(runtime_api.app, "agent")
+    route = "/sessions/SIN-0002"
+    assert runtime.post(route + "/assess").json()["status"] == "aguardando_revisao"
+    assert (
+        runtime.post(route + "/review", json={"approved": True, "reviewer": "Teste"}).status_code
+        == 403
+    )
+    reopened = authorized_client(runtime_api.app, "operator")
+    assert reopened.get(route).json()["status"] == "aguardando_revisao"
+    assert (
+        reopened.post(route + "/review", json={"approved": False, "reviewer": "Teste"}).json()[
+            "status"
+        ]
+        == "devolvido"
+    )

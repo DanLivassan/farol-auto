@@ -19,3 +19,12 @@ Configure valores distintos para `FAROL_OPERATOR_KEY` e `FAROL_AGENT_KEY`
 no `.env`. Ao abrir a mesa, use o usuário `operator` e a chave de atendente.
 O agente usa `agent` e a chave de agente no gateway. A autenticação HTTP
 desta demonstração local é destinada ao loopback.
+
+
+Para demonstrar as sessões separadamente, inicie o runtime em outro terminal:
+
+```sh
+uv run uvicorn app.runtime_api:app --host 127.0.0.1 --port 8765
+```
+
+As traces geradas pelo runtime podem ser filtradas pela sessão `desk-SIN-0002`.
