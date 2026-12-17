@@ -21,3 +21,12 @@ aulas 01, 05, 06, 09, 15 e 16 com as APIs configuradas. A aula 12 verificou a
 política HTTP em localhost. Os resultados conferem o funcionamento do percurso
 testado. Para medir a qualidade dos modelos, use as amostras da sua gravação e
 consulte as traces e os experimentos. As saídas locais ficam fora do Git.
+
+## Mesa de Sinistros
+
+As etapas da aplicação estão registradas em branches numeradas conforme o
+[plano](APPLICATION_PLAN.md). A versão de evidência visual passou no Ruff e
+em 47 testes. No ensaio com APIs reais, a mesa gerou pareceres com dois modelos,
+consultou o manual por MCP, enviou um sinistro ao runtime, registrou a devolução
+do atendente, fez duas consultas ao copiloto e analisou uma imagem sintética.
+O comando de avaliação também executou uma amostra por variante no Langfuse.

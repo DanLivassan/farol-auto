@@ -2,6 +2,8 @@
 
 import argparse
 
+from langfuse import get_client
+
 from farol.lab import analyze_claim, run_experiment
 from farol.learning import approval_metrics
 
@@ -20,6 +22,10 @@ def main():
             ),
         )
         print(result.format())
+        print("Experimento no Langfuse:", result.experiment_id)
+        for item in result.item_results:
+            if item.trace_id:
+                print("Trace:", get_client().get_trace_url(trace_id=item.trace_id))
         print("Métricas de decisão:", approval_metrics(result))
 
 
