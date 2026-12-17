@@ -13,3 +13,9 @@ Abra [a mesa](http://127.0.0.1:8000) e
 [o health check](http://127.0.0.1:8000/health). Execute um sinistro até a
 revisão, pare o servidor com Ctrl+C e suba o mesmo comando para conferir
 o estado. Use um único processo da aplicação durante a demonstração.
+
+
+Configure valores distintos para `FAROL_OPERATOR_KEY` e `FAROL_AGENT_KEY`
+no `.env`. Ao abrir a mesa, use o usuário `operator` e a chave de atendente.
+O agente usa `agent` e a chave de agente no gateway. A autenticação HTTP
+desta demonstração local é destinada ao loopback.

@@ -4,12 +4,14 @@ import logging
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app import batch, services, versions, workflow
+from app.auth import identify, operator
+from farol.context import dispatch_tool
 from farol.lab import calculate_indemnity, load_claims
 
 ROOT = Path(__file__).resolve().parent
@@ -38,12 +40,12 @@ def render_desk(request, *, claim_id=None, model=None, result=None, error=None, 
     )
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/", response_class=HTMLResponse, dependencies=[Depends(operator)])
 def desk(request: Request):
     return render_desk(request)
 
 
-@app.post("/assessments", response_class=HTMLResponse)
+@app.post("/assessments", response_class=HTMLResponse, dependencies=[Depends(operator)])
 def assessment(
     request: Request,
     claim_id: Annotated[str, Form()],
@@ -87,7 +89,7 @@ def get_course_claim(claim_id):
     return claim
 
 
-@app.get("/claims/{claim_id}", response_class=HTMLResponse)
+@app.get("/claims/{claim_id}", response_class=HTMLResponse, dependencies=[Depends(operator)])
 def claim_detail(request: Request, claim_id: str, error: str | None = None):
     claim = get_course_claim(claim_id)
     return templates.TemplateResponse(
@@ -102,7 +104,7 @@ def claim_detail(request: Request, claim_id: str, error: str | None = None):
     )
 
 
-@app.post("/claims/{claim_id}/workflow")
+@app.post("/claims/{claim_id}/workflow", dependencies=[Depends(operator)])
 def claim_workflow(request: Request, claim_id: str):
     claim = get_course_claim(claim_id)
     try:
@@ -113,7 +115,7 @@ def claim_workflow(request: Request, claim_id: str):
     return RedirectResponse(f"/claims/{claim_id}", status_code=303)
 
 
-@app.post("/claims/{claim_id}/review")
+@app.post("/claims/{claim_id}/review", dependencies=[Depends(operator)])
 def claim_review(
     request: Request,
     claim_id: str,
@@ -128,14 +130,14 @@ def claim_review(
     return RedirectResponse(f"/claims/{claim_id}", status_code=303)
 
 
-@app.post("/batch")
+@app.post("/batch", dependencies=[Depends(operator)])
 def submit_batch(claim_ids: Annotated[list[str] | None, Form()] = None):
     if claim_ids:
         batch.dispatch(claim_ids)
     return RedirectResponse("/#queue", status_code=303)
 
 
-@app.get("/versions", response_class=HTMLResponse)
+@app.get("/versions", response_class=HTMLResponse, dependencies=[Depends(operator)])
 def version_list(request: Request, error: str | None = None):
     active, candidates = versions.versions()
     return templates.TemplateResponse(
@@ -143,7 +145,7 @@ def version_list(request: Request, error: str | None = None):
     )
 
 
-@app.post("/versions/proposals")
+@app.post("/versions/proposals", dependencies=[Depends(operator)])
 def propose_version(request: Request):
     try:
         versions.propose()
@@ -153,7 +155,7 @@ def propose_version(request: Request):
     return RedirectResponse("/versions", status_code=303)
 
 
-@app.post("/versions/{version_id}/activate")
+@app.post("/versions/{version_id}/activate", dependencies=[Depends(operator)])
 def activate_version(version_id: int):
     try:
         versions.activate(version_id)
@@ -165,3 +167,13 @@ def activate_version(version_id: int):
 @app.get("/health", include_in_schema=False)
 def health():
     return {"status": "ativo"}
+
+
+@app.post("/api/tools")
+def lookup_tool(name: str, query: str, role: Annotated[str, Depends(identify)]):
+    try:
+        return {"results": dispatch_tool(role, name, query=query)}
+    except PermissionError as exc:
+        raise HTTPException(403, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc

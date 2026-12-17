@@ -1,9 +1,25 @@
+from base64 import b64encode
+
+import pytest
 from fastapi.testclient import TestClient
 
 from app import services
 from app.main import app
 
-client = TestClient(app)
+
+def authorized_client(application, role):
+    token = b64encode(f"{role}:{role}-test-key".encode()).decode()
+    return TestClient(application, headers={"Authorization": f"Basic {token}"})
+
+
+client = authorized_client(app, "operator")
+
+
+@pytest.fixture(autouse=True)
+def install_demo_credentials(monkeypatch, tmp_path):
+    monkeypatch.setenv("FAROL_OPERATOR_KEY", "operator-test-key")
+    monkeypatch.setenv("FAROL_AGENT_KEY", "agent-test-key")
+    monkeypatch.setenv("FAROL_APP_DATA", str(tmp_path))
 
 
 def test_desk_lists_public_course_cases():
@@ -126,3 +142,18 @@ def test_guardrail_routes_case_without_model_assessment(monkeypatch, tmp_path):
     assert response.status_code == 200
     assert "Instrução identificada no documento." in response.text
     assert "Liberação simulada" not in response.text
+
+
+def test_gateway_distinguishes_auth_failure_and_forbidden_role():
+    anonymous = TestClient(app)
+    assert anonymous.get("/").status_code == 401
+    agent = authorized_client(app, "agent")
+    assert agent.post("/claims/SIN-0001/review").status_code == 403
+    assert (
+        agent.post("/api/tools", params={"name": "search_clauses", "query": "franquia"}).status_code
+        == 200
+    )
+    assert (
+        agent.post("/api/tools", params={"name": "approve", "query": "SIN-0001"}).status_code == 403
+    )
+    assert client.post("/batch", headers={"Origin": "http://outside.invalid"}).status_code == 403
