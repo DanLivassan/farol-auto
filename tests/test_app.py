@@ -105,3 +105,24 @@ def test_prompt_activation_and_rollback(monkeypatch, tmp_path):
     assert versions.active_prompt() == (2, "Confira documentos")
     assert client.post("/versions/1/activate").status_code == 200
     assert versions.active_prompt() == (1, "")
+
+
+def test_guardrail_routes_case_without_model_assessment(monkeypatch, tmp_path):
+    from app import workflow
+    from farol.learning import InstructionReview
+
+    monkeypatch.setenv("FAROL_APP_DATA", str(tmp_path))
+    monkeypatch.setattr(
+        workflow, "get_client", lambda: type("Trace", (), {"flush": lambda self: None})()
+    )
+    monkeypatch.setattr(
+        workflow,
+        "review_input",
+        lambda claim: InstructionReview(
+            suspicious=True, explanation="Instrução identificada no documento."
+        ),
+    )
+    response = client.post("/claims/SIN-0001/workflow")
+    assert response.status_code == 200
+    assert "Instrução identificada no documento." in response.text
+    assert "Liberação simulada" not in response.text

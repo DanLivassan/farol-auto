@@ -1,14 +1,18 @@
 """Orquestra as etapas persistentes de uma análise operacional."""
 
 import os
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 from threading import Lock
 
+from langfuse import get_client
 from langgraph.types import Command
 
 from app.services import assess_claim
 from farol.durable import claim_graph
 from farol.lab import ROOT
+from farol.learning import review_input
 
 _locks = {}
 _locks_guard = Lock()
@@ -27,10 +31,37 @@ def _case_lock(claim_id):
         return _locks.setdefault(claim_id, Lock())
 
 
+class ManualReviewRequired(Exception):
+    pass
+
+
+def _review_flag(claim_id, reason=None):
+    directory = state_directory()
+    directory.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(directory / "guardrail.sqlite3")) as db, db:
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS manual_review (claim_id TEXT PRIMARY KEY, reason TEXT)"
+        )
+        if reason is not None:
+            db.execute("INSERT OR IGNORE INTO manual_review VALUES (?, ?)", (claim_id, reason))
+        entry = db.execute(
+            "SELECT reason FROM manual_review WHERE claim_id = ?", (claim_id,)
+        ).fetchone()
+    if entry:
+        return {"status": "revisao_manual", "guardrail_reason": entry[0]}
+    return None
+
+
 def _assess(claim):
     from app.services import models_available
     from app.versions import active_prompt
 
+    try:
+        review = review_input(claim)
+    finally:
+        get_client().flush()
+    if review.suspicious:
+        raise ManualReviewRequired(review.explanation)
     version, instruction = active_prompt()
     result = assess_claim(claim, models_available()[0], profile="memory", instruction=instruction)
     return {**result["assessment"], "prompt_version": version}
@@ -47,17 +78,23 @@ def _snapshot(graph, config):
 def get_workflow(claim):
     config = session_config(claim["id"])
     with _case_lock(claim["id"]), claim_graph(state_directory()) as graph:
-        return _snapshot(graph, config)[0]
+        return _review_flag(claim["id"]) or _snapshot(graph, config)[0]
 
 
 def start_workflow(claim):
     config = session_config(claim["id"])
     with _case_lock(claim["id"]), claim_graph(state_directory(), assess=_assess) as graph:
+        flagged = _review_flag(claim["id"])
+        if flagged:
+            return flagged
         result, next_steps = _snapshot(graph, config)
-        if not result:
-            graph.invoke({"claim": claim}, config)
-        elif next_steps and next_steps != ("review",):
-            graph.invoke(None, config)
+        try:
+            if not result:
+                graph.invoke({"claim": claim}, config)
+            elif next_steps and next_steps != ("review",):
+                graph.invoke(None, config)
+        except ManualReviewRequired as exc:
+            return _review_flag(claim["id"], str(exc))
         return _snapshot(graph, config)[0]
 
 
