@@ -40,3 +40,6 @@ th, td { border-bottom: 1px solid var(--line); text-align: left; padding: .4rem;
 @media (max-width: 740px) { .queue ul { columns: 1; } }
 
 .operations { margin-top: 1.25rem; }
+
+input[type=checkbox] { width: auto; margin: 0 .5rem 0 0; }
+.queue button { margin-top: .8rem; }

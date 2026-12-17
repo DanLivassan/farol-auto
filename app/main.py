@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app import services, workflow
+from app import batch, services, workflow
 from farol.lab import calculate_indemnity, load_claims
 
 ROOT = Path(__file__).resolve().parent
@@ -32,6 +32,7 @@ def render_desk(request, *, claim_id=None, model=None, result=None, error=None, 
             "selected_model": model,
             "result": result,
             "error": error,
+            "batch_status": batch.status(),
         },
         status_code=status_code,
     )
@@ -125,3 +126,10 @@ def claim_review(
     except ValueError as exc:
         return claim_detail(request, claim_id, str(exc))
     return RedirectResponse(f"/claims/{claim_id}", status_code=303)
+
+
+@app.post("/batch")
+def submit_batch(claim_ids: Annotated[list[str] | None, Form()] = None):
+    if claim_ids:
+        batch.dispatch(claim_ids)
+    return RedirectResponse("/#queue", status_code=303)
