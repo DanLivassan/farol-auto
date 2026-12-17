@@ -105,3 +105,5 @@ calculadora e revisar os experimentos no Langfuse:
 ```sh
 uv run python -m app.evaluate --limit 3
 ```
+
+Veja [a configuração de homologação local](docs/STAGING.md).

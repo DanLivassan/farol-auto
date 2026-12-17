@@ -1,0 +1,15 @@
+# Homologação local da Mesa de Sinistros
+
+Na raiz do projeto, execute `uv sync --locked` e preencha o `.env` com as
+chaves da OpenAI e do projeto Langfuse dedicado à gravação. Por padrão, o
+estado fica em `results/desk/`. Para usar outro volume local, aponte
+`FAROL_APP_DATA` para um diretório privado gravável.
+
+```sh
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Abra [a mesa](http://127.0.0.1:8000) e
+[o health check](http://127.0.0.1:8000/health). Execute um sinistro até a
+revisão, pare o servidor com Ctrl+C e suba o mesmo comando para conferir
+o estado. Use um único processo da aplicação durante a demonstração.

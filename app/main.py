@@ -160,3 +160,8 @@ def activate_version(version_id: int):
     except KeyError as exc:
         raise HTTPException(404, detail="Versão indisponível") from exc
     return RedirectResponse("/versions", status_code=303)
+
+
+@app.get("/health", include_in_schema=False)
+def health():
+    return {"status": "ativo"}

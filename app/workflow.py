@@ -15,7 +15,7 @@ _locks_guard = Lock()
 
 
 def state_directory():
-    return Path(os.getenv("FAROL_APP_DATA", str(ROOT / "results" / "desk")))
+    return Path(os.getenv("FAROL_APP_DATA") or ROOT / "results" / "desk")
 
 
 def session_config(claim_id):
