@@ -5,7 +5,7 @@ import os
 from langfuse import get_client
 
 from farol.lab import analyze_claim, search_clauses
-from farol.learning import cost_usd
+from farol.learning import cost_usd, delegate_evidence_review
 
 DEFAULT_MODEL = "gpt-6-luna"
 
@@ -30,7 +30,12 @@ def assess_claim(claim, model, *, profile="full"):
         ):
             query = claim["evento"]["tipo"].replace("_", " ") + " " + claim["evento"]["relato"]
             clauses = search_clauses(query) if profile == "reduced" else None
-            assessment = analyze_claim(claim, version="v1", model=model, clauses=clauses)
+            if profile == "delegated":
+                assessment = delegate_evidence_review(claim, model=model)
+            elif profile == "tools":
+                assessment = analyze_claim(claim, model=model, use_tools=True, max_rounds=6)
+            else:
+                assessment = analyze_claim(claim, version="v1", model=model, clauses=clauses)
             return {
                 "assessment": assessment,
                 "trace_url": langfuse.get_trace_url(),

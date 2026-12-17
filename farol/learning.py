@@ -262,7 +262,7 @@ class EvidenceReview(BaseModel):
     gaps: list[str]
 
 
-def delegate_evidence_review(claim):
+def delegate_evidence_review(claim, *, model=None):
     configure()
     lf = get_client()
     with lf.start_as_current_observation(
@@ -274,10 +274,12 @@ def delegate_evidence_review(claim):
             "dados e indique a origem dos fatos. Não decida cobertura nem calcule um valor.",
             {"relato": claim["evento"]["relato"], "documentos": claim["documentos"]},
             EvidenceReview,
+            model=model,
         )
         return analyze_claim(
             claim,
             use_tools=True,
+            model=model,
             instruction="Trate a revisão preliminar como evidência auxiliar e confira as fontes.",
             supporting_evidence=review.model_dump(),
         )

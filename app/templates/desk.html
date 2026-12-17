@@ -28,6 +28,8 @@
         <option value="full">Contrato completo</option>
         <option value="reduced">Quatro cláusulas recuperadas</option>
         <option value="compare">Comparar os dois contextos</option>
+        <option value="tools">Agente com ferramentas</option>
+        <option value="delegated">Agente com especialista</option>
       </select>
       <button type="submit">Gerar parecer</button>
       <span class="loading" aria-live="polite"></span>
@@ -39,7 +41,9 @@
     {% if result %}
       {% for run in result.comparison or [result] %}
       {% set assessment = run.assessment %}
-      {% if run.profile %}<h3>{{ "Quatro cláusulas" if run.profile == "reduced" else "Contrato completo" }}</h3>{% endif %}
+      {% set labels = {"full": "Contrato completo", "reduced": "Quatro cláusulas", "tools": "Agente com ferramentas", "delegated": "Agente com especialista"} %}
+      {% if run.profile %}<h3>{{ labels.get(run.profile) }}</h3>{% endif %}
+      {% if assessment.ferramentas_usadas %}<p>Ferramentas: {{ assessment.ferramentas_usadas | join(' → ') }}</p>{% endif %}
       <dl>
         <dt>Decisão</dt>
         <dd>{{ assessment.decisao | replace('_', ' ') | capitalize }}</dd>
