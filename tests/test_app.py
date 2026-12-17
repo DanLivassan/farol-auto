@@ -227,3 +227,20 @@ def test_copilot_reuses_history_and_requires_operator(monkeypatch):
         ).status_code
         == 403
     )
+
+
+def test_visual_evidence_is_scoped_to_a_case(monkeypatch):
+    from app import main
+
+    monkeypatch.setattr(
+        main,
+        "observe_image",
+        lambda *args: {
+            "danos_visiveis": ["Farol rachado"],
+            "limitacoes": ["Não permite examinar o motor"],
+            "proximas_evidencias": ["Vistoria física"],
+        },
+    )
+    assert client.get("/claims/SIN-0001/image").headers["content-type"] == "image/png"
+    assert client.get("/claims/SIN-0010/image").status_code == 404
+    assert "Farol rachado" in client.post("/claims/SIN-0001/image-review").text

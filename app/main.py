@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -14,7 +14,9 @@ from app import batch, services, versions
 from app import runtime_client as workflow
 from app.auth import identify, operator
 from farol.context import HandlerMemory, dispatch_tool, search_manual
+from farol.lab import ROOT as PROJECT_ROOT
 from farol.lab import calculate_indemnity, load_claims
+from farol.vision import load_image_cases, observe_image
 
 ROOT = Path(__file__).resolve().parent
 logger = logging.getLogger(__name__)
@@ -96,7 +98,8 @@ def claim_detail(request: Request, claim_id: str):
     return render_claim(request, claim_id)
 
 
-def render_claim(request, claim_id, error=None, *, chat=None, chat_error=None):
+def render_claim(request, claim_id, error=None, *, chat=None, chat_error=None, visual=None):
+    image_case = find_image_case(claim_id)
     claim = get_course_claim(claim_id)
     try:
         state = workflow.get_workflow(claim)
@@ -110,6 +113,8 @@ def render_claim(request, claim_id, error=None, *, chat=None, chat_error=None):
             "claim": claim,
             "calculation": calculate_indemnity(claim),
             "workflow": state,
+            "image_case": image_case,
+            "visual": visual,
             "chat_session": chat[0] if chat else secrets.token_urlsafe(18),
             "chat_history": chat[1] if chat else [],
             "chat_error": chat_error,
@@ -221,3 +226,36 @@ def ask_copilot(
     except workflow.RuntimeUnavailable as exc:
         return render_claim(request, claim_id, chat=(session, []), chat_error=str(exc))
     return render_claim(request, claim_id, chat=(session, history))
+
+
+IMAGE_CASES = {"SIN-0001": "VIS-01", "SIN-0002": "VIS-02"}
+
+
+def find_image_case(claim_id):
+    case_id = IMAGE_CASES.get(claim_id)
+    return next((entry for entry in load_image_cases() if entry["id"] == case_id), None)
+
+
+@app.get("/claims/{claim_id}/image", dependencies=[Depends(operator)])
+def claim_image(claim_id: str):
+    case = find_image_case(claim_id)
+    if case is None:
+        raise HTTPException(404, "Imagem indisponível")
+    return FileResponse(PROJECT_ROOT / "data" / "images" / case["arquivo"], media_type="image/png")
+
+
+@app.post("/claims/{claim_id}/image-review", dependencies=[Depends(operator)])
+def review_image(request: Request, claim_id: str):
+    from langfuse import get_client
+
+    case = find_image_case(claim_id)
+    if case is None:
+        raise HTTPException(404, "Imagem indisponível")
+    try:
+        observation = observe_image(case, services.models_available()[0])
+    except Exception as exc:
+        logger.warning("Falha na inspeção de %s: %s", claim_id, type(exc).__name__)
+        observation = {"error": "Não foi possível inspecionar a imagem."}
+    finally:
+        get_client().flush()
+    return render_claim(request, claim_id, visual=observation)

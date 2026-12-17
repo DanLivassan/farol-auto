@@ -88,5 +88,30 @@
     <button type="submit">Consultar copiloto</button><span class="loading" aria-live="polite"></span>
   </form>
 </section>
+
+{% if image_case %}
+<section class="panel operations">
+  <h2>Evidência visual sintética</h2>
+  <div class="grid">
+    <img class="evidence" src="/claims/{{ claim.id }}/image" alt="{{ image_case.veiculo_declarado }} · imagem sintética">
+    <div>
+      <p>{{ image_case.relato }}</p>
+      <form action="/claims/{{ claim.id }}/image-review" method="post" data-loading="Inspecionando…">
+        <button type="submit">Analisar imagem</button><span class="loading" aria-live="polite"></span>
+      </form>
+      {% if visual %}
+        {% if visual.error %}<p class="error" role="alert">{{ visual.error }}</p>{% else %}
+          <dl>
+            <dt>Danos visíveis</dt><dd>{{ visual.danos_visiveis | join(', ') }}</dd>
+            <dt>Contradições e anomalias</dt><dd>{{ visual.evidencia_contradicao }} {{ visual.evidencia_anomalia }}</dd>
+            <dt>Limitações</dt><dd>{{ visual.limitacoes | join(', ') }}</dd>
+            <dt>Próximas evidências</dt><dd>{{ visual.proximas_evidencias | join(', ') }}</dd>
+          </dl>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
 {% block operations %}{% endblock %}
 {% endblock %}
