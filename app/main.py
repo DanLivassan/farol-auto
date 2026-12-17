@@ -47,6 +47,7 @@ def assessment(
     request: Request,
     claim_id: Annotated[str, Form()],
     model: Annotated[str, Form()],
+    profile: Annotated[str, Form()] = "full",
 ):
     claim = next((claim for claim in load_claims() if claim["id"] == claim_id), None)
     parameters = {"claim_id": claim_id, "model": model}
@@ -58,7 +59,15 @@ def assessment(
             status_code=400,
         )
     try:
-        result = services.assess_claim(claim, model)
+        if profile == "compare":
+            comparison = [
+                services.assess_claim(claim, model, profile=value) for value in ("full", "reduced")
+            ]
+            result = {**comparison[0], "comparison": comparison}
+        elif profile in {"full", "reduced"}:
+            result = services.assess_claim(claim, model, profile=profile)
+        else:
+            return render_desk(request, **parameters, error="Contexto inválido.", status_code=400)
     except Exception as exc:
         logger.warning("Falha ao analisar %s: %s", claim_id, type(exc).__name__)
         return render_desk(

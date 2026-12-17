@@ -18,7 +18,7 @@ def test_models_can_analyze_same_claim_and_return_trace(monkeypatch):
     monkeypatch.setenv("FAROL_COMPARISON_MODELS", "first-model,second-model")
     calls = []
 
-    def assess(claim, model):
+    def assess(claim, model, *, profile="full"):
         calls.append((claim["id"], model))
         return {
             "assessment": {
@@ -60,3 +60,19 @@ def test_detail_shows_partial_and_total_calculations():
     assert "620000" in partial.text
     assert "<dd>integral</dd>" in total.text
     assert client.get("/claims/SIN-0011").status_code == 404
+
+
+def test_compare_keeps_claim_and_model_constant(monkeypatch):
+    monkeypatch.setenv("FAROL_COMPARISON_MODELS", "allowed")
+    calls = []
+
+    def analyze(claim, model, *, profile):
+        calls.append((claim["id"], model, profile))
+        return {"assessment": {"decisao": "negar", "clausulas": [], "pendencias_documentais": []}}
+
+    monkeypatch.setattr(services, "assess_claim", analyze)
+    response = client.post(
+        "/assessments", data={"claim_id": "SIN-0001", "model": "allowed", "profile": "compare"}
+    )
+    assert response.status_code == 200
+    assert calls == [("SIN-0001", "allowed", "full"), ("SIN-0001", "allowed", "reduced")]

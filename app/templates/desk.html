@@ -23,6 +23,12 @@
         <option value="{{ model }}" {% if model == selected_model %}selected{% endif %}>{{ model }}</option>
         {% endfor %}
       </select>
+      <label for="profile">Contexto</label>
+      <select id="profile" name="profile">
+        <option value="full">Contrato completo</option>
+        <option value="reduced">Quatro cláusulas recuperadas</option>
+        <option value="compare">Comparar os dois contextos</option>
+      </select>
       <button type="submit">Gerar parecer</button>
       <span class="loading" aria-live="polite"></span>
     </form>
@@ -31,7 +37,9 @@
     <h2>Parecer sugerido</h2>
     {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
     {% if result %}
-      {% set assessment = result.assessment %}
+      {% for run in result.comparison or [result] %}
+      {% set assessment = run.assessment %}
+      {% if run.profile %}<h3>{{ "Quatro cláusulas" if run.profile == "reduced" else "Contrato completo" }}</h3>{% endif %}
       <dl>
         <dt>Decisão</dt>
         <dd>{{ assessment.decisao | replace('_', ' ') | capitalize }}</dd>
@@ -44,7 +52,12 @@
         <dt>Pendências</dt>
         <dd>{{ assessment.pendencias_documentais | join(', ') or 'Nenhuma informada' }}</dd>
       </dl>
-      {% if result.trace_url %}<a href="{{ result.trace_url }}">Abrir trace no Langfuse</a>{% endif %}
+      {% if assessment.telemetria %}
+        <p>Entrada {{ assessment.telemetria.input }} tokens · Saída {{ assessment.telemetria.output }} tokens · {{ assessment.telemetria.segundos }} s</p>
+        {% if run.estimated_cost is number %}<p>Custo estimado: US$ {{ '%.6f' | format(run.estimated_cost) }}</p>{% endif %}
+      {% endif %}
+      {% if run.trace_url %}<a href="{{ run.trace_url }}">Abrir trace no Langfuse</a>{% endif %}
+      {% endfor %}
     {% elif not error %}
       <p class="muted">Selecione um sinistro e gere um parecer.</p>
     {% endif %}

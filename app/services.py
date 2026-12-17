@@ -4,7 +4,8 @@ import os
 
 from langfuse import get_client
 
-from farol.lab import analyze_claim
+from farol.lab import analyze_claim, search_clauses
+from farol.learning import cost_usd
 
 DEFAULT_MODEL = "gpt-6-luna"
 
@@ -21,13 +22,30 @@ def models_available():
     )
 
 
-def assess_claim(claim, model):
+def assess_claim(claim, model, *, profile="full"):
     langfuse = get_client()
     try:
         with langfuse.start_as_current_observation(
             name="claims-desk-assessment", as_type="chain", input={"id": claim["id"]}
         ):
-            assessment = analyze_claim(claim, version="v1", model=model)
-            return {"assessment": assessment, "trace_url": langfuse.get_trace_url()}
+            query = claim["evento"]["tipo"].replace("_", " ") + " " + claim["evento"]["relato"]
+            clauses = search_clauses(query) if profile == "reduced" else None
+            assessment = analyze_claim(claim, version="v1", model=model, clauses=clauses)
+            return {
+                "assessment": assessment,
+                "trace_url": langfuse.get_trace_url(),
+                "profile": profile,
+                "estimated_cost": _estimate(assessment["telemetria"], model),
+            }
     finally:
         langfuse.flush()
+
+
+def _estimate(telemetry, model):
+    import json
+
+    try:
+        rates = json.loads(os.getenv("FAROL_TOKEN_RATES", "{}"))[model]
+        return cost_usd(telemetry, input_rate=float(rates[0]), output_rate=float(rates[1]))
+    except (ValueError, KeyError, IndexError, TypeError):
+        return None
