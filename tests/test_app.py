@@ -51,3 +51,12 @@ def test_assessment_rejects_unknown_model_and_renders_provider_error(monkeypatch
     failed = client.post("/assessments", data={"claim_id": "SIN-0001", "model": "allowed"})
     assert failed.status_code == 502
     assert "A análise falhou" in failed.text and "Detalhes privados" not in failed.text
+
+
+def test_detail_shows_partial_and_total_calculations():
+    partial = client.get("/claims/SIN-0001")
+    total = client.get("/claims/SIN-0002")
+    assert partial.status_code == total.status_code == 200
+    assert "620000" in partial.text
+    assert "<dd>integral</dd>" in total.text
+    assert client.get("/claims/SIN-0011").status_code == 404

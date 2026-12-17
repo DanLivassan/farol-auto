@@ -4,13 +4,13 @@ import logging
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, Form, Request
+from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app import services
-from farol.lab import load_claims
+from farol.lab import calculate_indemnity, load_claims
 
 ROOT = Path(__file__).resolve().parent
 logger = logging.getLogger(__name__)
@@ -68,3 +68,18 @@ def assessment(
             status_code=502,
         )
     return render_desk(request, **parameters, result=result)
+
+
+def get_course_claim(claim_id):
+    claim = next((claim for claim in load_claims() if claim["id"] == claim_id), None)
+    if claim is None:
+        raise HTTPException(404, detail="Sinistro indisponível")
+    return claim
+
+
+@app.get("/claims/{claim_id}", response_class=HTMLResponse)
+def claim_detail(request: Request, claim_id: str):
+    claim = get_course_claim(claim_id)
+    return templates.TemplateResponse(
+        request, "claim.html", {"claim": claim, "calculation": calculate_indemnity(claim)}
+    )

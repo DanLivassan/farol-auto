@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Mesa de Sinistros</h1>
+<section class="panel queue">
+  <h2>Fila de sinistros</h2>
+  <ul>{% for claim in claims %}
+    <li><a href="/claims/{{ claim.id }}">{{ claim.id }}</a> · {{ claim.veiculo.marca }} {{ claim.veiculo.modelo }} · {{ claim.evento.tipo | replace('_', ' ') }}</li>
+  {% endfor %}</ul>
+</section>
 <div class="grid">
   <section class="panel">
     <h2>Nova análise</h2>

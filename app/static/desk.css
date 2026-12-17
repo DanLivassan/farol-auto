@@ -32,3 +32,9 @@ dd { margin: 0 0 .85rem; overflow-wrap: anywhere; }
 .muted, .loading { color: var(--muted); }
 .error { border-left: 3px solid #ad3321; padding: .5rem .8rem; background: #fff2ef; }
 @media (max-width: 740px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+
+.queue, .operations { margin-bottom: 1.25rem; }
+.queue ul { columns: 2; margin-bottom: 0; }
+table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+th, td { border-bottom: 1px solid var(--line); text-align: left; padding: .4rem; }
+@media (max-width: 740px) { .queue ul { columns: 1; } }

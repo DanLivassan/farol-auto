@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ claim.id }} · {{ claim.veiculo.marca }} {{ claim.veiculo.modelo }}</h1>
+<div class="grid">
+  <section class="panel">
+    <h2>Ocorrência e apólice</h2>
+    <p>{{ claim.evento.relato }}</p>
+    <dl>
+      <dt>Apólice</dt><dd>{{ claim.apolice.id }}</dd>
+      <dt>Vigência</dt><dd>{{ claim.apolice.inicio }} a {{ claim.apolice.fim }}</dd>
+      <dt>Coberturas</dt><dd>{{ claim.apolice.coberturas | join(', ') }}</dd>
+      <dt>Franquia contratada</dt><dd>{{ claim.apolice.franquia_centavos }} centavos</dd>
+      <dt>Limite contratado</dt><dd>{{ claim.apolice.lmi_centavos }} centavos</dd>
+    </dl>
+    <h2>Documentos</h2>
+    <ul>{% for document in claim.documentos %}<li><strong>{{ document.tipo }}</strong> · {{ document.texto }}</li>{% endfor %}</ul>
+  </section>
+  <section class="panel">
+    <h2>Cálculo condicional</h2>
+    <p>Valores sintéticos em centavos.</p>
+    <table>
+      <thead><tr><th>Item</th><th>Quantidade</th><th>Unitário</th><th>Incluído</th></tr></thead>
+      <tbody>{% for item in claim.orcamento %}
+        <tr><td>{{ item.descricao }}</td><td>{{ item.quantidade }}</td><td>{{ item.unitario_centavos }}</td><td>{{ "Sim" if item.elegivel else "Não" }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    <dl>
+      <dt>Reparo elegível</dt><dd>{{ calculation.reparo_centavos }}</dd>
+      <dt>Base contratada limitada</dt><dd>{{ calculation.base_centavos }}</dd>
+      <dt>Modalidade calculada</dt><dd>{{ calculation.modalidade_calculada }}</dd>
+      <dt>Franquia aplicada</dt><dd>{{ claim.apolice.franquia_centavos if calculation.modalidade_calculada == "parcial" else 0 }}</dd>
+      <dt>Valor condicional</dt><dd>{{ calculation.valor_centavos }}</dd>
+    </dl>
+    <p>{{ calculation.observacao }}</p>
+  </section>
+</div>
+{% block operations %}{% endblock %}
+{% endblock %}
