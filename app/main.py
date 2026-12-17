@@ -64,7 +64,7 @@ def assessment(
                 services.assess_claim(claim, model, profile=value) for value in ("full", "reduced")
             ]
             result = {**comparison[0], "comparison": comparison}
-        elif profile in {"full", "reduced", "tools", "delegated"}:
+        elif profile in {"full", "reduced", "tools", "delegated", "memory"}:
             result = services.assess_claim(claim, model, profile=profile)
         else:
             return render_desk(request, **parameters, error="Contexto inválido.", status_code=400)

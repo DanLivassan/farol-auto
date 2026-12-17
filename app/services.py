@@ -4,6 +4,7 @@ import os
 
 from langfuse import get_client
 
+from farol.context import retrieve_for_claim
 from farol.lab import analyze_claim, search_clauses
 from farol.learning import cost_usd, delegate_evidence_review
 
@@ -30,7 +31,21 @@ def assess_claim(claim, model, *, profile="full"):
         ):
             query = claim["evento"]["tipo"].replace("_", " ") + " " + claim["evento"]["relato"]
             clauses = search_clauses(query) if profile == "reduced" else None
-            if profile == "delegated":
+            sources = []
+
+            def retrieve():
+                sources.extend(retrieve_for_claim(claim))
+                return sources
+
+            if profile == "memory":
+                assessment = analyze_claim(
+                    claim,
+                    model=model,
+                    use_tools=True,
+                    retrieve=retrieve,
+                    instruction="Consulte o manual e indique as fontes relevantes.",
+                )
+            elif profile == "delegated":
                 assessment = delegate_evidence_review(claim, model=model)
             elif profile == "tools":
                 assessment = analyze_claim(claim, model=model, use_tools=True, max_rounds=6)
@@ -40,6 +55,7 @@ def assess_claim(claim, model, *, profile="full"):
                 "assessment": assessment,
                 "trace_url": langfuse.get_trace_url(),
                 "profile": profile,
+                "sources": sources,
                 "estimated_cost": _estimate(assessment["telemetria"], model),
             }
     finally:

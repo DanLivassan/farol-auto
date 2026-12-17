@@ -30,6 +30,7 @@
         <option value="compare">Comparar os dois contextos</option>
         <option value="tools">Agente com ferramentas</option>
         <option value="delegated">Agente com especialista</option>
+        <option value="memory">Agente com manual via MCP</option>
       </select>
       <button type="submit">Gerar parecer</button>
       <span class="loading" aria-live="polite"></span>
@@ -41,7 +42,7 @@
     {% if result %}
       {% for run in result.comparison or [result] %}
       {% set assessment = run.assessment %}
-      {% set labels = {"full": "Contrato completo", "reduced": "Quatro cláusulas", "tools": "Agente com ferramentas", "delegated": "Agente com especialista"} %}
+      {% set labels = {"full": "Contrato completo", "reduced": "Quatro cláusulas", "tools": "Agente com ferramentas", "delegated": "Agente com especialista", "memory": "Agente com manual via MCP"} %}
       {% if run.profile %}<h3>{{ labels.get(run.profile) }}</h3>{% endif %}
       {% if assessment.ferramentas_usadas %}<p>Ferramentas: {{ assessment.ferramentas_usadas | join(' → ') }}</p>{% endif %}
       <dl>
@@ -56,6 +57,11 @@
         <dt>Pendências</dt>
         <dd>{{ assessment.pendencias_documentais | join(', ') or 'Nenhuma informada' }}</dd>
       </dl>
+      {% if run.profile == 'memory' %}
+        <h4>Orientações recuperadas</h4>
+        <ul>{% for source in run.sources %}<li>{{ source.id }} · {{ source.title }}<br>{{ source.text }}</li>
+        {% else %}<li>Nenhuma orientação recuperada</li>{% endfor %}</ul>
+      {% endif %}
       {% if assessment.telemetria %}
         <p>Entrada {{ assessment.telemetria.input }} tokens · Saída {{ assessment.telemetria.output }} tokens · {{ assessment.telemetria.segundos }} s</p>
         {% if run.estimated_cost is number %}<p>Custo estimado: US$ {{ '%.6f' | format(run.estimated_cost) }}</p>{% endif %}
