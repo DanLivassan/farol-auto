@@ -11,7 +11,7 @@ from fastapi.templating import Jinja2Templates
 
 from app import batch, services, versions, workflow
 from app.auth import identify, operator
-from farol.context import dispatch_tool
+from farol.context import HandlerMemory, dispatch_tool, search_manual
 from farol.lab import calculate_indemnity, load_claims
 
 ROOT = Path(__file__).resolve().parent
@@ -100,6 +100,10 @@ def claim_detail(request: Request, claim_id: str, error: str | None = None):
             "calculation": calculate_indemnity(claim),
             "workflow": workflow.get_workflow(claim),
             "workflow_error": error,
+            "operator_note": HandlerMemory(
+                workflow.state_directory() / "operator_notes.sqlite3"
+            ).recall(claim["segurado"]["id"]),
+            "manual_sources": search_manual(claim["evento"]["tipo"].replace("_", " ")),
         },
     )
 
@@ -177,3 +181,14 @@ def lookup_tool(name: str, query: str, role: Annotated[str, Depends(identify)]):
         raise HTTPException(403, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+@app.post("/claims/{claim_id}/notes", dependencies=[Depends(operator)])
+def save_note(claim_id: str, note: Annotated[str, Form()]):
+    claim = get_course_claim(claim_id)
+    memory = HandlerMemory(workflow.state_directory() / "operator_notes.sqlite3")
+    try:
+        memory.remember(claim["segurado"]["id"], note)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return RedirectResponse(f"/claims/{claim_id}", status_code=303)

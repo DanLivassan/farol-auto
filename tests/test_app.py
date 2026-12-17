@@ -157,3 +157,10 @@ def test_gateway_distinguishes_auth_failure_and_forbidden_role():
         agent.post("/api/tools", params={"name": "approve", "query": "SIN-0001"}).status_code == 403
     )
     assert client.post("/batch", headers={"Origin": "http://outside.invalid"}).status_code == 403
+
+
+def test_desk_notes_stay_with_customer():
+    note = "Prefere uma lista de documentos por escrito"
+    assert client.post("/claims/SIN-0001/notes", data={"note": note}).status_code == 200
+    assert note in client.get("/claims/SIN-0001").text
+    assert note not in client.get("/claims/SIN-0002").text

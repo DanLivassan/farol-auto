@@ -59,5 +59,18 @@
     </form>
   {% endif %}
 </section>
+
+<section class="panel operations">
+  <h2>Contexto do atendimento</h2>
+  <form action="/claims/{{ claim.id }}/notes" method="post">
+    <label for="note">Nota do atendente para {{ claim.segurado.id }}</label>
+    <textarea id="note" name="note" maxlength="500" rows="3" required>{{ operator_note or '' }}</textarea>
+    <button type="submit">Salvar nota</button>
+  </form>
+  {% if manual_sources %}
+  <h3>Manual de operações</h3>
+  <ul>{% for source in manual_sources %}<li>{{ source.id }} · {{ source.title }}<br>{{ source.text }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
 {% block operations %}{% endblock %}
 {% endblock %}
