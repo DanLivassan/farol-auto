@@ -97,3 +97,11 @@ uv run uvicorn app.main:app
 
 Abra [a mesa local](http://127.0.0.1:8000). Na primeira etapa, use o mesmo
 sinistro em duas chamadas, uma por modelo, e compare as traces do Langfuse.
+
+
+Para comparar o agente sem ferramentas com o agente que consulta a
+calculadora e revisar os experimentos no Langfuse:
+
+```sh
+uv run python -m app.evaluate --limit 3
+```
