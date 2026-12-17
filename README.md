@@ -52,6 +52,10 @@ LangGraph com SQLite para estado durável e um runtime HTTP em localhost para
 a semana de implantação. O [guia de gravação](docs/RECORDING_GUIDE.md) detalha
 o que exibir em cada prova de conceito e onde as ferramentas diferem da referência.
 
+O [plano de implementação da aplicação](docs/APPLICATION_PLAN.md) mapeia a
+evolução da Mesa de Sinistros a partir de **First Models**, com entregas,
+critérios de aceite, branches, commits e merges por etapa.
+
 ## Avaliação e dados
 
 Veja **Tracing** para inspecionar gerações, chamadas de ferramenta e sessões, e
